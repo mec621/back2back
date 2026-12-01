@@ -12,4 +12,12 @@ if let index = arguments.firstIndex(of: "--render-previews"), arguments.count > 
     exit(0)
 }
 
+if let index = arguments.firstIndex(of: "--render-promo"), arguments.count > index + 1 {
+    let file = URL(fileURLWithPath: arguments[index + 1])
+    MainActor.assumeIsolated {
+        PromoRenderer.render(to: file)
+    }
+    exit(0)
+}
+
 Back2BackApp.main()
