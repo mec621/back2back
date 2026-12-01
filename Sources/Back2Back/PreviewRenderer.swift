@@ -28,22 +28,24 @@ enum PreviewRenderer {
         func dayView(now: Date) -> some View {
             VStack(alignment: .leading, spacing: 0) {
                 NextUpCard(nextUp: NextUpFinder.find(meetings: meetings, now: now), now: now, onJoin: { _ in }) {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                    Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold))
                 }
-                .padding(10)
-                SectionLabel("Today")
-                DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, colorFor: { _ in .blue }, onJoin: { _ in })
-                    .padding(.bottom, 10)
+                .padding(8)
+                DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, onJoin: { _ in })
+                    .padding(.top, 4)
+                    .padding(.bottom, 12)
             }
             .frame(width: 320)
-            .background(Color(nsColor: .windowBackgroundColor))
+            .background(Brand.background())
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(16)
+            .background(Color(white: 0.84))
         }
 
         let banner = BannerContent(
             meeting: meetings[1], now: at(10, 58), onJoin: {}, onDismiss: {})
-            .padding(12)
+            .padding(16)
+            .background(Color(white: 0.84))
 
         let stages: [(String, SetupStage)] = [
             ("setup-add-calendar", .needsAccount),

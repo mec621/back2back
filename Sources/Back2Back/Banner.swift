@@ -93,56 +93,43 @@ struct BannerContent: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "calendar")
-                .foregroundStyle(.white.opacity(0.7))
+        HStack(spacing: 9) {
+            Circle()
+                .fill(Brand.accent)
+                .frame(width: 8, height: 8)
+                .shadow(color: Brand.accent.opacity(0.9), radius: 4)
             Text(meeting.title)
                 .fontWeight(.semibold)
                 .lineLimit(1)
                 .frame(maxWidth: 220, alignment: .leading)
                 .fixedSize()
             Text(timing)
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(Brand.secondary)
                 .fixedSize()
             if let link = meeting.link {
-                Button("Join \(link.service.rawValue)", action: onJoin)
-                    .buttonStyle(JoinButtonStyle())
-                    .padding(.leading, 2)
+                Button(action: onJoin) {
+                    PrimaryButtonLabel(text: "Join \(link.service.rawValue)", height: 24, size: 12)
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 3)
             }
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
                     .font(.system(size: 10, weight: .semibold))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.white.opacity(0.6))
+            .foregroundStyle(Brand.secondary)
             .accessibilityLabel("Dismiss")
         }
         .font(.system(size: 12))
-        .foregroundStyle(.white)
-        .padding(.leading, 13)
+        .foregroundStyle(Brand.text)
+        .padding(.leading, 14)
         .padding(.trailing, 11)
         .frame(height: 38)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Brand.graphite))
+        .background(Brand.background(glowRadius: 120))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
-    }
-}
-
-/// White rounded rectangle with dark text. Drawn by hand because the system
-/// prominent style turns gray whenever Back2Back is not the active app.
-struct JoinButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(Brand.ink)
-            .padding(.horizontal, 10)
-            .frame(height: 24)
-            .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.75 : 1)))
-            .contentShape(Rectangle())
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Brand.glassBorder, lineWidth: 1))
     }
 }

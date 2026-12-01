@@ -191,18 +191,17 @@ private struct PromoStage: View {
             // The dropdown, anchored under the menu bar item.
             VStack(alignment: .leading, spacing: 0) {
                 NextUpCard(nextUp: NextUpFinder.find(meetings: meetings, now: now), now: now, onJoin: { _ in }) {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                    Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold))
                 }
-                .padding(10)
-                SectionLabel("Today")
-                DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, colorFor: { _ in .blue }, onJoin: { _ in })
-                    .padding(.bottom, 10)
+                .padding(8)
+                DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, onJoin: { _ in })
+                    .padding(.top, 4)
+                    .padding(.bottom, 12)
             }
             .frame(width: 320)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(white: 0.97)))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.black.opacity(0.12), lineWidth: 0.5))
+            .background(Brand.background())
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
             .shadow(color: .black.opacity(0.28), radius: 16, y: 8)
             .scaleEffect(0.96 + 0.04 * open, anchor: .top)
             .opacity(open)

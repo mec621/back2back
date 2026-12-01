@@ -15,6 +15,8 @@ final class WelcomeWindowController {
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
             window.isMovableByWindowBackground = true
+            window.appearance = NSAppearance(named: .darkAqua)
+            window.backgroundColor = NSColor(red: 0.09, green: 0.095, blue: 0.105, alpha: 1)
             window.isReleasedWhenClosed = false
             window.center()
             self.window = window
@@ -111,11 +113,12 @@ struct SetupHero: View {
 
             Text(title)
                 .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(Brand.text)
                 .padding(.bottom, 8)
 
             Text(message)
                 .font(.system(size: 13))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.secondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -123,13 +126,7 @@ struct SetupHero: View {
                 .padding(.bottom, 24)
 
             Button(action: primary) {
-                Text(button)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 22)
-                    .frame(height: 36)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Brand.graphite))
-                    .contentShape(Rectangle())
+                PrimaryButtonLabel(text: button, height: 36)
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.defaultAction)
@@ -141,7 +138,8 @@ struct SetupHero: View {
         .padding(.horizontal, 40)
         .padding(.bottom, 36)
         .frame(width: 420)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Brand.background(glowRadius: 300))
+        .environment(\.colorScheme, .dark)
     }
 
     @ViewBuilder private var footer: some View {
@@ -157,17 +155,17 @@ struct SetupHero: View {
                 }
                 Text("This window updates as soon as it's added.")
                     .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Brand.faint)
             }
         case .ready:
             Button("Missing a calendar? Add another account", action: addAccount)
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.accent)
         case .needsAccess:
             Text("macOS will ask you to confirm.")
                 .font(.system(size: 11))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Brand.faint)
         case .accessOff:
             EmptyView()
         }
@@ -176,7 +174,7 @@ struct SetupHero: View {
     private var chevron: some View {
         Image(systemName: "chevron.right")
             .font(.system(size: 8, weight: .semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(Brand.faint)
     }
 }
 
@@ -187,10 +185,10 @@ private struct StepChip: View {
     var body: some View {
         Text(text)
             .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.white.opacity(0.7))
             .padding(.horizontal, 10)
             .frame(height: 22)
-            .background(Capsule().fill(Color.primary.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.white.opacity(0.08)))
     }
 }
 
@@ -204,10 +202,14 @@ struct AppIconView: View {
         let unit = size / 84
         ZStack {
             RoundedRectangle(cornerRadius: 19 * unit, style: .continuous)
-                .fill(Color(red: 0.047, green: 0.267, blue: 0.486))
+                .fill(LinearGradient(
+                    colors: [Color(red: 0.2, green: 0.24, blue: 0.32), Color(red: 0.07, green: 0.075, blue: 0.09)],
+                    startPoint: .top, endPoint: .bottom))
+            RoundedRectangle(cornerRadius: 19 * unit, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.14), lineWidth: max(1, unit))
             VStack(spacing: 2 * unit) {
                 RoundedRectangle(cornerRadius: 6 * unit, style: .continuous)
-                    .fill(Color(red: 0.522, green: 0.718, blue: 0.922))
+                    .fill(Brand.accent)
                     .frame(width: 48 * unit, height: 24 * unit)
                 RoundedRectangle(cornerRadius: 6 * unit, style: .continuous)
                     .fill(.white)

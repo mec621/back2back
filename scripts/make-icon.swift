@@ -23,8 +23,17 @@ func drawIcon() -> NSBitmapImageRep {
         NSBezierPath(roundedRect: rect, xRadius: radius * unit, yRadius: radius * unit).fill()
     }
 
-    rounded(0, 0, 84, 84, 19, NSColor(red: 0.047, green: 0.267, blue: 0.486, alpha: 1))
-    rounded(18, 17, 48, 24, 6, NSColor(red: 0.522, green: 0.718, blue: 0.922, alpha: 1))
+    // Charcoal body with a slate blue lift at the top, to match the app.
+    let bodyRect = NSRect(x: inset, y: inset, width: body, height: body)
+    let bodyPath = NSBezierPath(roundedRect: bodyRect, xRadius: 19 * unit, yRadius: 19 * unit)
+    NSGradient(
+        starting: NSColor(red: 0.07, green: 0.075, blue: 0.09, alpha: 1),
+        ending: NSColor(red: 0.2, green: 0.24, blue: 0.32, alpha: 1))!.draw(in: bodyPath, angle: 90)
+    NSColor(white: 1, alpha: 0.14).setStroke()
+    let edge = NSBezierPath(roundedRect: bodyRect.insetBy(dx: unit / 2, dy: unit / 2), xRadius: 18.5 * unit, yRadius: 18.5 * unit)
+    edge.lineWidth = unit
+    edge.stroke()
+    rounded(18, 17, 48, 24, 6, NSColor(red: 0.62, green: 0.74, blue: 0.96, alpha: 1))
     rounded(18, 43, 48, 24, 6, .white)
 
     NSGraphicsContext.restoreGraphicsState()
