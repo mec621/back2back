@@ -113,7 +113,7 @@ private struct PromoStage: View {
 
     private var caption: String {
         if time < dropdownOpen { return "Your next meeting, always in the menu bar" }
-        if time < bannerIn - 0.15 { return "Click for your day. Join in one click." }
+        if time < bannerIn - 0.15 { return "Your whole day, one click" }
         return "A nudge 2 minutes before every meeting"
     }
 
@@ -221,7 +221,7 @@ private struct PromoStage: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background(Capsule().fill(Color.black.opacity(0.55)))
-                .frame(width: PromoRenderer.canvas.width)
+                .frame(width: time >= dropdownOpen && time < bannerIn - 0.15 ? 340 : PromoRenderer.canvas.width)
                 .offset(y: 396)
 
             // Pointer
