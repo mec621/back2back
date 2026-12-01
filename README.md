@@ -14,7 +14,7 @@ Works with Zoom, Google Meet and Teams links. Needs macOS 14 or later.
 
 ## Install
 
-**Download:** get `Back2Back.zip` from the [Releases page](https://github.com/mec621/back2back/releases), unzip it, and drag Back2Back into Applications.
+**Download:** get [Back2Back.zip](https://github.com/mec621/back2back/releases/latest/download/Back2Back.zip), unzip it, and drag Back2Back into Applications.
 
 The app is not signed with a paid Apple developer certificate, so the first time you open it macOS will block it. Go to System Settings > Privacy & Security, scroll down, and click **Open Anyway**. You only do this once.
 
