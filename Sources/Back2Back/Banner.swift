@@ -93,53 +93,56 @@ struct BannerContent: View {
     }
 
     var body: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 8) {
             Image(systemName: "calendar")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.7))
             Text(meeting.title)
                 .fontWeight(.semibold)
                 .lineLimit(1)
                 .frame(maxWidth: 220, alignment: .leading)
                 .fixedSize()
             Text(timing)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.7))
                 .fixedSize()
             if let link = meeting.link {
                 Button("Join \(link.service.rawValue)", action: onJoin)
                     .buttonStyle(JoinButtonStyle())
+                    .padding(.leading, 2)
             }
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .semibold))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.white.opacity(0.6))
             .accessibilityLabel("Dismiss")
         }
         .font(.system(size: 12))
-        .padding(.leading, 12)
-        .padding(.trailing, 10)
-        .frame(height: 34)
+        .foregroundStyle(.white)
+        .padding(.leading, 13)
+        .padding(.trailing, 11)
+        .frame(height: 38)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(nsColor: .windowBackgroundColor)))
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Brand.graphite))
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
     }
 }
 
-/// Always blue. The system prominent style turns gray whenever Back2Back is not
-/// the active app, which is nearly always for a banner.
+/// White rounded rectangle with dark text. Drawn by hand because the system
+/// prominent style turns gray whenever Back2Back is not the active app.
 struct JoinButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .fontWeight(.medium)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 3)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(Brand.ink)
+            .padding(.horizontal, 10)
+            .frame(height: 24)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color.blue.opacity(configuration.isPressed ? 0.75 : 1)))
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(Color.white.opacity(configuration.isPressed ? 0.75 : 1)))
             .contentShape(Rectangle())
     }
 }

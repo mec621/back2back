@@ -128,8 +128,8 @@ struct SetupHero: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 22)
                     .frame(height: 36)
-                    .background(Capsule().fill(Color.accentColor))
-                    .contentShape(Capsule())
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Brand.graphite))
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.defaultAction)
@@ -162,8 +162,8 @@ struct SetupHero: View {
         case .ready:
             Button("Missing a calendar? Add another account", action: addAccount)
                 .buttonStyle(.plain)
-                .font(.system(size: 12))
-                .foregroundStyle(Color.accentColor)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
         case .needsAccess:
             Text("macOS will ask you to confirm.")
                 .font(.system(size: 11))

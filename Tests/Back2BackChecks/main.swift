@@ -136,5 +136,17 @@ do { // nextMeetingOnAnotherDay
     expect(sameDay == "Sync in 1h 35m")
 }
 
+do { // nextUpCard
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+    let a = meeting("A", 0, 60), b = meeting("B", 60, 90), far = meeting("Far", 26 * 60, 27 * 60)
+    expect(NextUpFinder.find(meetings: [a, b], now: at(-10), calendar: utc) == NextUp(meeting: a, kind: .upcomingToday))
+    expect(NextUpFinder.find(meetings: [a, b], now: at(30), calendar: utc) == NextUp(meeting: a, kind: .current))
+    // Two minutes before a back to back meeting, the card hands off to the next one.
+    expect(NextUpFinder.find(meetings: [a, b], now: at(58), calendar: utc) == NextUp(meeting: b, kind: .upcomingToday))
+    expect(NextUpFinder.find(meetings: [a, far], now: at(70), calendar: utc) == NextUp(meeting: far, kind: .laterDay))
+    expect(NextUpFinder.find(meetings: [a], now: at(70), calendar: utc) == nil)
+}
+
 print("\(checks - failures) of \(checks) checks passed")
 exit(failures == 0 ? 0 : 1)

@@ -73,6 +73,7 @@ final class AppModel: ObservableObject {
     var menuBarTitle: String? {
         needsSetup ? "Connect calendar" : MenuBarTitle.text(meetings: meetings + laterMeetings, now: now)
     }
+    var nextUp: NextUp? { NextUpFinder.find(meetings: meetings + laterMeetings, now: now) }
     var rows: [TimelineRow] { DayTimeline.rows(meetings: meetings, now: now) }
 
     func color(forCalendar id: String) -> Color {

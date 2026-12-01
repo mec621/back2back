@@ -27,28 +27,17 @@ enum PreviewRenderer {
 
         func dayView(now: Date) -> some View {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Today").font(.system(size: 17, weight: .semibold))
-                        Text(now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: "ellipsis.circle")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.secondary)
+                NextUpCard(nextUp: NextUpFinder.find(meetings: meetings, now: now), now: now, onJoin: { _ in }) {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
                 }
-                .padding(.leading, 16)
-                .padding(.trailing, 12)
-                .padding(.top, 14)
-                .padding(.bottom, 6)
+                .padding(10)
+                SectionLabel("Today")
                 DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, colorFor: { _ in .blue }, onJoin: { _ in })
-                    .padding(.horizontal, 8)
-                    .padding(.top, 4)
                     .padding(.bottom, 10)
             }
-            .frame(width: 340)
+            .frame(width: 320)
             .background(Color(nsColor: .windowBackgroundColor))
         }
 

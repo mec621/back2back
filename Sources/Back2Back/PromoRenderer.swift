@@ -190,35 +190,23 @@ private struct PromoStage: View {
 
             // The dropdown, anchored under the menu bar item.
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text("Monday, Nov 30").font(.headline)
-                    Spacer()
-                    Image(systemName: "gearshape").foregroundStyle(.secondary)
+                NextUpCard(nextUp: NextUpFinder.find(meetings: meetings, now: now), now: now, onJoin: { _ in }) {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                Divider()
+                .padding(10)
+                SectionLabel("Today")
                 DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, colorFor: { _ in .blue }, onJoin: { _ in })
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                Divider()
-                HStack {
-                    Text("Updated \(clock)")
-                    Spacer()
-                    Text("Refresh").foregroundStyle(.blue)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
+                    .padding(.bottom, 10)
             }
-            .frame(width: 340)
+            .frame(width: 320)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(white: 0.97)))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.black.opacity(0.12), lineWidth: 0.5))
             .shadow(color: .black.opacity(0.28), radius: 16, y: 8)
             .scaleEffect(0.96 + 0.04 * open, anchor: .top)
             .opacity(open)
-            .offset(x: 330, y: 29)
+            .offset(x: 350, y: 29)
 
             // The banner, top center, at its real size.
             BannerContent(meeting: meetings[1], now: now, onJoin: {}, onDismiss: {})

@@ -120,3 +120,37 @@ public enum MenuBarTitle {
         return trimmed.prefix(length - 1).trimmingCharacters(in: .whitespaces) + "…"
     }
 }
+
+/// The meeting the top card is about.
+public struct NextUp: Equatable, Sendable {
+    public enum Kind: Equatable, Sendable { case current, upcomingToday, laterDay }
+    public let meeting: Meeting
+    public let kind: Kind
+
+    public init(meeting: Meeting, kind: Kind) {
+        self.meeting = meeting
+        self.kind = kind
+    }
+}
+
+public enum NextUpFinder {
+    /// If the next meeting starts within this many minutes it takes over the card,
+    /// even while another meeting is still running, so the Join button is the right one.
+    public static let handoffMinutes = 5
+
+    public static func find(meetings: [Meeting], now: Date, calendar: Calendar = .current) -> NextUp? {
+        let sorted = meetings.sorted { $0.start < $1.start }
+        let next = sorted.first(where: { $0.start > now })
+        let current = sorted.last(where: { $0.start <= now && $0.end > now })
+
+        if let next, current != nil,
+           ShortDuration.minutesUntil(next.start, from: now) <= handoffMinutes {
+            return NextUp(meeting: next, kind: .upcomingToday)
+        }
+        if let current { return NextUp(meeting: current, kind: .current) }
+        if let next {
+            return NextUp(meeting: next, kind: calendar.isDate(next.start, inSameDayAs: now) ? .upcomingToday : .laterDay)
+        }
+        return nil
+    }
+}
