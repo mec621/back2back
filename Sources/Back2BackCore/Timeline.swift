@@ -89,12 +89,23 @@ public enum ShortDuration {
 }
 
 public enum MenuBarTitle {
-    /// "Roadmap review in 12m". Nil when there is nothing left today.
-    public static func text(meetings: [Meeting], now: Date, maxTitleLength: Int = 26) -> String? {
+    /// The literal next meeting, whenever it is.
+    /// Today: "Roadmap review in 12m". Another day: "Standup Tue 9:30 AM".
+    /// Nil only when nothing is coming up in the meetings given.
+    public static func text(
+        meetings: [Meeting], now: Date, maxTitleLength: Int = 26,
+        calendar: Calendar = .current, locale: Locale = .current
+    ) -> String? {
         let sorted = meetings.sorted { $0.start < $1.start }
         if let next = sorted.first(where: { $0.start > now }) {
-            let minutes = ShortDuration.minutesUntil(next.start, from: now)
-            return "\(shorten(next.title, to: maxTitleLength)) in \(ShortDuration.text(minutes: minutes))"
+            let title = shorten(next.title, to: maxTitleLength)
+            if calendar.isDate(next.start, inSameDayAs: now) {
+                let minutes = ShortDuration.minutesUntil(next.start, from: now)
+                return "\(title) in \(ShortDuration.text(minutes: minutes))"
+            }
+            var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+            style = style.weekday(.abbreviated).hour().minute()
+            return "\(title) \(next.start.formatted(style))"
         }
         if let current = sorted.last(where: { $0.start <= now && $0.end > now }) {
             return "\(shorten(current.title, to: maxTitleLength)) now"

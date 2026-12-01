@@ -124,5 +124,18 @@ do {
     }
 }
 
+do { // nextMeetingOnAnotherDay
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+    let us = Locale(identifier: "en_US")
+    // base is Friday 15 Jan 2027, 08:00 UTC. 26 hours later is Saturday 10:00.
+    let text = MenuBarTitle.text(
+        meetings: [meeting("Done", -60, -30), meeting("Standup", 26 * 60, 27 * 60)],
+        now: base, calendar: utc, locale: us)
+    expect(text?.replacingOccurrences(of: "\u{202F}", with: " ") == "Standup Sat 10:00 AM")
+    let sameDay = MenuBarTitle.text(meetings: [meeting("Sync", 95, 120)], now: base, calendar: utc, locale: us)
+    expect(sameDay == "Sync in 1h 35m")
+}
+
 print("\(checks - failures) of \(checks) checks passed")
 exit(failures == 0 ? 0 : 1)

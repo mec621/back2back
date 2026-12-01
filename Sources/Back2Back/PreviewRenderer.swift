@@ -39,7 +39,6 @@ enum PreviewRenderer {
 
         let banner = BannerContent(
             meeting: meetings[1], now: at(10, 58), onJoin: {}, onDismiss: {})
-            .frame(width: 560, height: 60)
             .padding(12)
 
         let welcome = WelcomeView()

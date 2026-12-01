@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 
 ./scripts/build-app.sh
 pkill -x Back2Back 2>/dev/null || true
+sleep 2
 rm -rf /Applications/Back2Back.app
 ditto build/Back2Back.app /Applications/Back2Back.app
 open /Applications/Back2Back.app

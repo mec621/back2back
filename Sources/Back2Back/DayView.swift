@@ -12,8 +12,28 @@ struct DayView: View {
             content
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
+            if !model.needsSetup {
+                Divider()
+                footer
+            }
         }
         .frame(width: 340)
+        .onAppear { model.syncNow() }
+    }
+
+    private var footer: some View {
+        HStack(spacing: 6) {
+            if let loaded = model.lastLoaded {
+                Text("Updated \(loaded.formatted(date: .omitted, time: .shortened))")
+            }
+            Spacer()
+            Button("Refresh", action: model.syncNow)
+                .buttonStyle(.link)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
     }
 
     private var header: some View {

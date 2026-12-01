@@ -20,7 +20,7 @@ final class BannerController {
         ).environmentObject(model)
 
         let hosting = NSHostingView(rootView: view)
-        let size = NSSize(width: 560, height: 60)
+        let size = hosting.fittingSize
 
         let panel = NSPanel(
             contentRect: NSRect(origin: .zero, size: size),
@@ -38,7 +38,7 @@ final class BannerController {
 
         let screen = NSScreen.main ?? NSScreen.screens.first
         if let frame = screen?.visibleFrame {
-            panel.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.maxY - size.height - 10))
+            panel.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.maxY - size.height - 6))
         }
         panel.orderFrontRegardless()
 
@@ -93,19 +93,20 @@ struct BannerContent: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "video.fill")
+        HStack(spacing: 7) {
+            Image(systemName: "calendar")
                 .foregroundStyle(.secondary)
             Text(meeting.title)
                 .fontWeight(.semibold)
                 .lineLimit(1)
+                .frame(maxWidth: 220, alignment: .leading)
+                .fixedSize()
             Text(timing)
                 .foregroundStyle(.secondary)
                 .fixedSize()
-            Spacer(minLength: 8)
             if let link = meeting.link {
                 Button("Join \(link.service.rawValue)", action: onJoin)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(JoinButtonStyle())
             }
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
@@ -114,13 +115,31 @@ struct BannerContent: View {
             .foregroundStyle(.secondary)
             .accessibilityLabel("Dismiss")
         }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .font(.system(size: 12))
+        .padding(.leading, 12)
+        .padding(.trailing, 10)
+        .frame(height: 34)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Color(nsColor: .windowBackgroundColor)))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+    }
+}
+
+/// Always blue. The system prominent style turns gray whenever Back2Back is not
+/// the active app, which is nearly always for a banner.
+struct JoinButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .fontWeight(.medium)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.blue.opacity(configuration.isPressed ? 0.75 : 1)))
+            .contentShape(Rectangle())
     }
 }

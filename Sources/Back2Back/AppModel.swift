@@ -29,7 +29,11 @@ final class AppModel: ObservableObject {
     static let shared = AppModel()
 
     @Published private(set) var access: EKAuthorizationStatus = EKEventStore.authorizationStatus(for: .event)
+    /// Today's meetings, for the timeline.
     @Published private(set) var meetings: [Meeting] = []
+    /// Meetings on the following days, so the menu bar can always show what is next.
+    @Published private(set) var laterMeetings: [Meeting] = []
+    @Published private(set) var lastLoaded: Date?
     @Published private(set) var accounts: [CalendarAccount] = []
     @Published private(set) var now = Date()
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -67,7 +71,7 @@ final class AppModel: ObservableObject {
     /// True until calendar access is allowed and at least one account is on this Mac.
     var needsSetup: Bool { !hasAccess || connectedAccounts.isEmpty }
     var menuBarTitle: String? {
-        needsSetup ? "Connect calendar" : MenuBarTitle.text(meetings: meetings, now: now)
+        needsSetup ? "Connect calendar" : MenuBarTitle.text(meetings: meetings + laterMeetings, now: now)
     }
     var rows: [TimelineRow] { DayTimeline.rows(meetings: meetings, now: now) }
 
@@ -181,15 +185,28 @@ final class AppModel: ObservableObject {
 
     // MARK: - Loading
 
+    private var ticks = 0
+
+    /// Runs every 15 seconds to keep the countdown and banner current.
+    /// Once a minute it also asks macOS to sync with Google and re-reads the calendar,
+    /// so a meeting added a few minutes out still shows up in time.
     private func tick(forceReload: Bool = false) {
         now = Date()
         access = EKEventStore.authorizationStatus(for: .event)
+        ticks += 1
         let today = Calendar.current.startOfDay(for: now)
-        if forceReload || loadedDay != today {
-            reload()
+        if forceReload || loadedDay != today || ticks % 4 == 0 {
+            syncNow()
         } else {
             updateBanner()
         }
+    }
+
+    /// Asks macOS to fetch the latest from every calendar account, then re-reads.
+    /// When new events arrive, macOS notifies the app and it re-reads again.
+    func syncNow() {
+        if hasAccess { store.refreshSourcesIfNecessary() }
+        reload()
     }
 
     func reload() {
@@ -197,6 +214,7 @@ final class AppModel: ObservableObject {
         access = EKEventStore.authorizationStatus(for: .event)
         guard hasAccess else {
             meetings = []
+            laterMeetings = []
             accounts = []
             return
         }
@@ -222,14 +240,17 @@ final class AppModel: ObservableObject {
         }
 
         let shown = all.filter { !hiddenCalendarIDs.contains($0.calendarIdentifier) }
-        guard !shown.isEmpty, let dayEnd = Calendar.current.date(byAdding: .day, value: 1, to: dayStart) else {
+        guard !shown.isEmpty,
+              let dayEnd = Calendar.current.date(byAdding: .day, value: 1, to: dayStart),
+              let lookAheadEnd = Calendar.current.date(byAdding: .day, value: 8, to: dayStart) else {
             meetings = []
+            laterMeetings = []
             updateBanner()
             return
         }
 
-        let predicate = store.predicateForEvents(withStart: dayStart, end: dayEnd, calendars: shown)
-        meetings = store.events(matching: predicate)
+        let predicate = store.predicateForEvents(withStart: dayStart, end: lookAheadEnd, calendars: shown)
+        let loaded = store.events(matching: predicate)
             .filter { event in
                 guard !event.isAllDay, event.status != .canceled else { return false }
                 let me = event.attendees?.first(where: { $0.isCurrentUser })
@@ -247,6 +268,9 @@ final class AppModel: ObservableObject {
             }
             .sorted { $0.start < $1.start }
 
+        meetings = loaded.filter { $0.start < dayEnd }
+        laterMeetings = loaded.filter { $0.start >= dayEnd }
+        lastLoaded = now
         updateBanner()
     }
 
@@ -265,7 +289,7 @@ final class AppModel: ObservableObject {
     /// until one minute after. Waking from sleep inside that window still shows it.
     private func updateBanner() {
         let lead = TimeInterval(leadMinutes * 60)
-        for meeting in meetings where !alertedMeetingIDs.contains(meeting.id) {
+        for meeting in meetings + laterMeetings where !alertedMeetingIDs.contains(meeting.id) {
             let opens = meeting.start.addingTimeInterval(-lead)
             let closes = meeting.start.addingTimeInterval(60)
             if now >= opens && now < closes {
@@ -273,6 +297,6 @@ final class AppModel: ObservableObject {
                 banner.show(meeting: meeting, model: self)
             }
         }
-        banner.dismissIfStale(now: now, meetings: meetings)
+        banner.dismissIfStale(now: now, meetings: meetings + laterMeetings)
     }
 }

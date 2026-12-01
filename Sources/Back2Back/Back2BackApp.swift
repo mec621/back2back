@@ -12,7 +12,10 @@ struct Back2BackApp: App {
                 .environmentObject(model)
         } label: {
             if let title = model.menuBarTitle {
-                Text(title)
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                    Text(title)
+                }
             } else {
                 Image(systemName: "calendar")
             }
