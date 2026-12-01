@@ -1,0 +1,128 @@
+import Foundation
+import Back2BackCore
+
+// Plain checks that run with `swift run Back2BackChecks`.
+// No test framework needed, so this works with only the Command Line Tools installed.
+var failures = 0
+var checks = 0
+func expect(_ condition: Bool, file: StaticString = #fileID, line: UInt = #line) {
+    checks += 1
+    if !condition {
+        failures += 1
+        print("FAILED \(file):\(line)")
+    }
+}
+
+let base = Date(timeIntervalSince1970: 1_800_000_000)
+func at(_ minutes: Double) -> Date { base.addingTimeInterval(minutes * 60) }
+func meeting(_ id: String, _ start: Double, _ end: Double) -> Meeting {
+    Meeting(id: id, title: id, start: at(start), end: at(end))
+}
+
+// MARK: MeetingLinkTests
+do {
+    do { // findsZoomInNotes
+        let link = MeetingLink.find(in: [nil, "Join here: https://example.zoom.us/j/123456789?pwd=abc123 thanks"])
+        expect(link?.service == .zoom)
+        expect(link?.url.absoluteString == "https://example.zoom.us/j/123456789?pwd=abc123")
+    }
+
+    do { // zoomBeatsMeet
+        let link = MeetingLink.find(in: ["https://meet.google.com/abc-defg-hij", "https://zoom.us/j/55555"])
+        expect(link?.service == .zoom)
+    }
+
+    do { // findsMeetAndTeams
+        expect(MeetingLink.find(in: ["https://meet.google.com/abc-defg-hij"])?.service == .meet)
+        expect(MeetingLink.find(in: ["https://teams.microsoft.com/l/meetup-join/19%3ameeting"])?.service == .teams)
+    }
+
+    do { // rejectsLookalikesAndUnsafeLinks
+        expect(MeetingLink.find(in: ["https://zoom.us.evil.com/j/123"]) == nil)
+        expect(MeetingLink.find(in: ["https://evilzoom.us/j/123"]) == nil)
+        expect(MeetingLink.find(in: ["http://zoom.us/j/123"]) == nil)
+        expect(MeetingLink.find(in: ["https://zoom.us@evil.com/j/123"]) == nil)
+        expect(MeetingLink.find(in: ["https://zoom.us/pricing"]) == nil)
+        expect(MeetingLink.find(in: ["https://example.com/agenda", "file:///etc/passwd"]) == nil)
+    }
+
+    do { // unwrapsGoogleRedirect
+        let link = MeetingLink.find(in: ["https://www.google.com/url?q=https://zoom.us/j/987654321&sa=D"])
+        expect(link?.url.absoluteString == "https://zoom.us/j/987654321")
+    }
+
+    do { // buildsZoomAppLink
+        let link = MeetingLink.find(in: ["https://example.zoom.us/j/123456789?pwd=abc123"])
+        expect(link?.zoomAppURL?.absoluteString == "zoommtg://example.zoom.us/join?action=join&confno=123456789&pwd=abc123")
+        expect(MeetingLink.find(in: ["https://zoom.us/my/melissa"])?.zoomAppURL == nil)
+    }
+}
+
+// MARK: TimelineTests
+do {
+    do { // emptyDayHasNoRows
+        expect(DayTimeline.rows(meetings: [], now: base).isEmpty)
+    }
+
+    do { // nowLineSitsBetweenPastAndUpcoming
+        let rows = DayTimeline.rows(meetings: [meeting("a", 0, 30), meeting("b", 42, 90)], now: at(30))
+        expect(rows == [
+            .meeting(meeting("a", 0, 30), .past),
+            .now(at(30)),
+            .meeting(meeting("b", 42, 90), .upcoming),
+        ])
+    }
+
+    do { // showsFreeTimeBetweenMeetings
+        let rows = DayTimeline.rows(meetings: [meeting("a", 60, 120), meeting("b", 180, 210)], now: at(50))
+        expect(rows == [
+            .now(at(50)),
+            .meeting(meeting("a", 60, 120), .upcoming),
+            .free(start: at(120), minutes: 60),
+            .meeting(meeting("b", 180, 210), .upcoming),
+        ])
+    }
+
+    do { // currentMeetingAndOverlapHideFalseGaps
+        let rows = DayTimeline.rows(
+            meetings: [meeting("long", 0, 120), meeting("short", 10, 20), meeting("next", 130, 160)],
+            now: at(40))
+        expect(rows == [
+            .now(at(40)),
+            .meeting(meeting("long", 0, 120), .current),
+            .meeting(meeting("short", 10, 20), .past),
+            .meeting(meeting("next", 130, 160), .upcoming),
+        ])
+    }
+
+    do { // freeTimeCountsFromNowNotFromLastMeeting
+        let rows = DayTimeline.rows(meetings: [meeting("a", 0, 30), meeting("b", 120, 150)], now: at(75))
+        expect(rows.contains(.free(start: at(75), minutes: 45)))
+    }
+}
+
+// MARK: MenuBarTitleTests
+do {
+    do { // showsNextMeetingCountdown
+        let text = MenuBarTitle.text(meetings: [meeting("Roadmap review", 12, 60)], now: base)
+        expect(text == "Roadmap review in 12m")
+    }
+
+    do { // roundsUpAndFormatsHours
+        expect(MenuBarTitle.text(meetings: [meeting("Sync", 0.5, 30)], now: base) == "Sync in 1m")
+        expect(MenuBarTitle.text(meetings: [meeting("Sync", 95, 120)], now: base) == "Sync in 1h 35m")
+    }
+
+    do { // fallsBackToCurrentThenNothing
+        expect(MenuBarTitle.text(meetings: [meeting("Standup", -5, 10)], now: base) == "Standup now")
+        expect(MenuBarTitle.text(meetings: [meeting("Standup", -30, -5)], now: base) == nil)
+    }
+
+    do { // shortensLongTitles
+        let text = MenuBarTitle.text(meetings: [meeting("Quarterly planning and roadmap alignment review", 5, 60)], now: base)
+        expect(text == "Quarterly planning and ro… in 5m")
+    }
+}
+
+print("\(checks - failures) of \(checks) checks passed")
+exit(failures == 0 ? 0 : 1)
