@@ -23,6 +23,7 @@ struct DayView: View {
             Spacer()
             Menu {
                 Button("Settings…") { model.showSettings() }
+                Button("Setup guide…") { model.showWelcome() }
                 Divider()
                 Button("Quit Back2Back") { NSApp.terminate(nil) }
             } label: {
@@ -40,25 +41,30 @@ struct DayView: View {
     @ViewBuilder private var content: some View {
         switch model.access {
         case .fullAccess:
-            if model.accounts.isEmpty {
+            if model.connectedAccounts.isEmpty {
                 SetupMessage(
                     title: "Add your Google account",
-                    message: "Sign in with Google in System Settings and turn on Calendars. Your meetings show up here a minute later.",
-                    button: "Open Internet Accounts",
-                    action: model.openInternetAccounts)
+                    message: "One step left. Add your Google account to this Mac and your meetings show up here.",
+                    button: "Open setup guide",
+                    action: model.showWelcome)
             } else if model.meetings.isEmpty {
-                Text("No meetings today.")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("No meetings today.")
+                        .foregroundStyle(.secondary)
+                    Button("Missing a calendar? Open the setup guide", action: model.showWelcome)
+                        .buttonStyle(.link)
+                        .font(.caption)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 DayContent(rows: model.rows, colorFor: model.color(forCalendar:), onJoin: model.join)
             }
         case .notDetermined:
             SetupMessage(
                 title: "Connect your calendar",
-                message: "Back2Back reads the calendars on this Mac to show today's meetings. Nothing leaves your computer.",
-                button: "Allow calendar access",
-                action: model.requestAccess)
+                message: "Two quick steps and your meetings show up here.",
+                button: "Open setup guide",
+                action: model.showWelcome)
         default:
             SetupMessage(
                 title: "Calendar access is off",

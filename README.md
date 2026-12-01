@@ -30,14 +30,14 @@ git clone https://github.com/mec621/back2back.git && cd back2back && ./scripts/i
 
 ## Connect your Google Calendar
 
-Back2Back reads the calendars that are already on your Mac. To add a Google account:
+The first time you open Back2Back, a setup window walks you through two steps:
 
-1. Open System Settings > Internet Accounts.
-2. Click **Add Account**, choose **Google**, and sign in.
-3. Leave **Calendars** turned on.
-4. Click the Back2Back menu bar item and choose **Allow calendar access**.
+1. **Allow calendar access.** One click.
+2. **Add your Google account to this Mac.** The button opens System Settings. Click **Add Account**, choose **Google**, sign in, and leave **Calendars** turned on.
 
-Repeat steps 1 to 3 for each Google account you want (work, personal). Outlook, Exchange and iCloud calendars work the same way. In Back2Back's settings you can pick which calendars to show.
+Until both are done the menu bar says **Connect calendar**. After that it shows your next meeting.
+
+Add as many Google accounts as you like (work, personal). Outlook, Exchange and iCloud calendars work the same way. You can reopen the setup guide or pick which calendars to show from the gear in the menu bar item.
 
 ## Privacy and security
 
@@ -61,3 +61,13 @@ Only the repository owner can change this code. If you find a security problem, 
 | `Tests/Back2BackChecks` | Checks for the core logic. Run with `swift run Back2BackChecks`. |
 | `App` | The app's Info.plist and sandbox entitlements. |
 | `scripts` | `build-app.sh` builds the app, `install.sh` builds and installs it. |
+
+## Disclaimer
+
+Back2Back is a personal project, shared as is, with no warranty and no support. It may miss a meeting, show the wrong time, or stop working after a macOS update, so don't rely on it as your only reminder for anything important. You use it at your own risk, and the author is not liable for anything that goes wrong, including missed meetings or lost data. The full terms are in [LICENSE](LICENSE).
+
+Back2Back is not affiliated with or endorsed by Zoom, Google, Microsoft or Apple. Their names are used only to describe which meeting links and calendars it works with.
+
+## License
+
+[MIT](LICENSE). Free to use, copy and change.

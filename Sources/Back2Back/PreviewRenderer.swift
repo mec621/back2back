@@ -42,6 +42,10 @@ enum PreviewRenderer {
             .frame(width: 560, height: 60)
             .padding(12)
 
+        let welcome = WelcomeView()
+            .environmentObject(AppModel.shared)
+            .background(Color(nsColor: .windowBackgroundColor))
+        save(welcome, to: folder.appendingPathComponent("welcome.png"))
         save(dayView, to: folder.appendingPathComponent("day.png"))
         save(banner, to: folder.appendingPathComponent("banner.png"))
     }

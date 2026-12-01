@@ -14,6 +14,8 @@ struct CalendarInfo: Identifiable, Equatable {
 struct CalendarAccount: Identifiable, Equatable {
     let id: String
     let title: String
+    /// False for "On My Mac", Birthdays and subscribed calendars.
+    let isRemote: Bool
     let calendars: [CalendarInfo]
 }
 
@@ -40,6 +42,7 @@ final class AppModel: ObservableObject {
     private enum Keys {
         static let leadMinutes = "leadMinutes"
         static let hiddenCalendars = "hiddenCalendarIDs"
+        static let finishedWelcome = "finishedWelcome"
     }
 
     private let store = EKEventStore()
@@ -59,7 +62,13 @@ final class AppModel: ObservableObject {
     // MARK: - Derived
 
     var hasAccess: Bool { access == .fullAccess }
-    var menuBarTitle: String? { MenuBarTitle.text(meetings: meetings, now: now) }
+    /// Accounts that sync from somewhere, like Google, iCloud or Exchange.
+    var connectedAccounts: [CalendarAccount] { accounts.filter(\.isRemote) }
+    /// True until calendar access is allowed and at least one account is on this Mac.
+    var needsSetup: Bool { !hasAccess || connectedAccounts.isEmpty }
+    var menuBarTitle: String? {
+        needsSetup ? "Connect calendar" : MenuBarTitle.text(meetings: meetings, now: now)
+    }
     var rows: [TimelineRow] { DayTimeline.rows(meetings: meetings, now: now) }
 
     func color(forCalendar id: String) -> Color {
@@ -94,6 +103,20 @@ final class AppModel: ObservableObject {
         self.timer = timer
 
         reload()
+
+        // A menu bar app has no window, so on first launch show people what to do.
+        if !defaults.bool(forKey: Keys.finishedWelcome) || access == .notDetermined {
+            showWelcome()
+        }
+    }
+
+    func showWelcome() {
+        WelcomeWindowController.shared.show(model: self)
+    }
+
+    func finishWelcome() {
+        defaults.set(true, forKey: Keys.finishedWelcome)
+        WelcomeWindowController.shared.close()
     }
 
     func requestAccess() {
@@ -184,6 +207,7 @@ final class AppModel: ObservableObject {
                 CalendarAccount(
                     id: id,
                     title: calendars.first?.source.title ?? "Account",
+                    isRemote: calendars.first.map { Self.isRemote($0.source.sourceType) } ?? false,
                     calendars: calendars
                         .map { CalendarInfo(id: $0.calendarIdentifier, title: $0.title, color: Color(cgColor: $0.cgColor)) }
                         .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending })
@@ -227,6 +251,13 @@ final class AppModel: ObservableObject {
     }
 
     private var alertedDay: Date?
+
+    private static func isRemote(_ type: EKSourceType) -> Bool {
+        switch type {
+        case .local, .birthdays, .subscribed: return false
+        default: return true
+        }
+    }
 
     // MARK: - Banner
 
