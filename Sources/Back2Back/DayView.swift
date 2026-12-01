@@ -8,54 +8,45 @@ struct DayView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            Divider()
             content
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-            if !model.needsSetup {
-                Divider()
-                footer
-            }
+                .padding(.horizontal, 8)
+                .padding(.top, 4)
+                .padding(.bottom, 10)
         }
         .frame(width: 340)
         .onAppear { model.syncNow() }
     }
 
-    private var footer: some View {
-        HStack(spacing: 6) {
-            if let loaded = model.lastLoaded {
-                Text("Updated \(loaded.formatted(date: .omitted, time: .shortened))")
-            }
-            Spacer()
-            Button("Refresh", action: model.syncNow)
-                .buttonStyle(.link)
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-    }
-
     private var header: some View {
         HStack {
-            Text(model.now.formatted(.dateTime.weekday(.wide).month().day()))
-                .font(.headline)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Today")
+                    .font(.system(size: 17, weight: .semibold))
+                Text(model.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
             Menu {
                 Button("Settings…") { model.showSettings() }
                 Button("Add a calendar…") { model.showWelcome() }
+                Button("Refresh now") { model.syncNow() }
                 Divider()
                 Button("Quit Back2Back") { NSApp.terminate(nil) }
             } label: {
-                Image(systemName: "gearshape")
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 15))
+                    .foregroundStyle(.secondary)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel("Options")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.leading, 16)
+        .padding(.trailing, 12)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
     }
 
     @ViewBuilder private var content: some View {
@@ -76,8 +67,10 @@ struct DayView: View {
                         .font(.caption)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
             } else {
-                DayContent(rows: model.rows, colorFor: model.color(forCalendar:), onJoin: model.join)
+                DayContent(rows: model.rows, now: model.now, colorFor: model.color(forCalendar:), onJoin: model.join)
             }
         case .notDetermined:
             SetupMessage(
@@ -112,19 +105,28 @@ struct SetupMessage: View {
                 .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
     }
 }
 
 /// The timeline itself. Takes plain data so it can be drawn with sample meetings.
 struct DayContent: View {
     let rows: [TimelineRow]
+    let now: Date
     let colorFor: (String) -> Color
     let onJoin: (Meeting) -> Void
 
-    private let timeWidth: CGFloat = 64
+    /// The next meeting you can join gets the one blue button.
+    private var primaryID: String? {
+        for case .meeting(let meeting, let state) in rows where state != .past && meeting.link != nil {
+            return meeting.id
+        }
+        return nil
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 2) {
             ForEach(rows) { row in
                 switch row {
                 case .meeting(let meeting, let state):
@@ -138,53 +140,95 @@ struct DayContent: View {
         }
     }
 
-    private func time(_ date: Date) -> Text {
-        Text(date.formatted(date: .omitted, time: .shortened))
-            .font(.caption.monospacedDigit())
+    private func detail(_ meeting: Meeting, _ state: MeetingState) -> String {
+        if state == .current {
+            let left = ShortDuration.minutesUntil(meeting.end, from: now)
+            return "Now · \(ShortDuration.text(minutes: left)) left"
+        }
+        let range = (meeting.start..<meeting.end).formatted(date: .omitted, time: .shortened)
+        let minutes = Int(meeting.end.timeIntervalSince(meeting.start) / 60)
+        return "\(range) · \(ShortDuration.text(minutes: minutes))"
     }
 
     private func meetingRow(_ meeting: Meeting, _ state: MeetingState) -> some View {
-        HStack(spacing: 8) {
-            time(meeting.start)
-                .foregroundStyle(state == .past ? .tertiary : .secondary)
-                .frame(width: timeWidth, alignment: .leading)
-            RoundedRectangle(cornerRadius: 1.5)
-                .fill(colorFor(meeting.calendarID).opacity(state == .past ? 0.35 : 1))
-                .frame(width: 3, height: 22)
-            Text(meeting.title)
-                .fontWeight(state == .current ? .semibold : .regular)
-                .foregroundStyle(state == .past ? .secondary : .primary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer(minLength: 4)
+        let color = colorFor(meeting.calendarID)
+        return HStack(spacing: 10) {
+            Capsule()
+                .fill(color)
+                .frame(width: 3.5, height: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(meeting.title)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Text(detail(meeting, state))
+                    .font(.system(size: 11).monospacedDigit())
+                    .foregroundStyle(state == .current ? AnyShapeStyle(color) : AnyShapeStyle(.secondary))
+            }
+            Spacer(minLength: 6)
             if state != .past, let link = meeting.link {
                 Button("Join") { onJoin(meeting) }
-                    .controlSize(.small)
+                    .buttonStyle(JoinPillStyle(prominent: meeting.id == primaryID))
                     .help("Join on \(link.service.rawValue)")
             }
         }
-        .frame(minHeight: 26)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(color.opacity(state == .current ? 0.13 : 0)))
+        .opacity(state == .past ? 0.45 : 1)
     }
 
     private func nowRow(_ date: Date) -> some View {
-        HStack(spacing: 8) {
-            time(date)
-                .foregroundStyle(.red)
-                .frame(width: timeWidth, alignment: .leading)
-            Rectangle()
+        HStack(spacing: 6) {
+            Circle()
                 .fill(.red)
+                .frame(width: 6, height: 6)
+            Text(date.formatted(date: .omitted, time: .shortened))
+                .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.red)
+            Rectangle()
+                .fill(.red.opacity(0.5))
                 .frame(height: 1)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
         .accessibilityLabel("Now, \(date.formatted(date: .omitted, time: .shortened))")
     }
 
     private func freeRow(_ minutes: Int) -> some View {
         HStack(spacing: 8) {
-            Color.clear.frame(width: timeWidth, height: 1)
-            Text("Free for \(ShortDuration.text(minutes: minutes))")
-                .font(.caption)
+            line
+            Text("\(ShortDuration.text(minutes: minutes)) free")
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.tertiary)
-                .padding(.leading, 11)
+            line
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+    }
+
+    private var line: some View {
+        Rectangle()
+            .fill(Color.primary.opacity(0.08))
+            .frame(height: 1)
+    }
+}
+
+/// A pill-shaped Join button. Blue for the next meeting, quiet for the rest.
+struct JoinPillStyle: ButtonStyle {
+    let prominent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(prominent ? Color.white : Color.accentColor)
+            .padding(.horizontal, 13)
+            .frame(height: 24)
+            .background(
+                Capsule().fill(prominent ? Color.accentColor : Color.accentColor.opacity(0.12)))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(Capsule())
     }
 }

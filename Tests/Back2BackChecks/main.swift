@@ -88,7 +88,6 @@ do {
             meetings: [meeting("long", 0, 120), meeting("short", 10, 20), meeting("next", 130, 160)],
             now: at(40))
         expect(rows == [
-            .now(at(40)),
             .meeting(meeting("long", 0, 120), .current),
             .meeting(meeting("short", 10, 20), .past),
             .meeting(meeting("next", 130, 160), .upcoming),

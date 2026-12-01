@@ -54,7 +54,8 @@ public enum DayTimeline {
                 meeting.end <= now ? .past : (meeting.start <= now ? .current : .upcoming)
 
             if !nowPlaced && state != .past {
-                rows.append(.now(now))
+                // In a gap, show the now-line. During a meeting, the meeting row says "Now".
+                if state == .upcoming { rows.append(.now(now)) }
                 nowPlaced = true
             }
             if state == .upcoming {

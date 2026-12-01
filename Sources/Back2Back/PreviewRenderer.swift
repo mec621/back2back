@@ -25,17 +25,32 @@ enum PreviewRenderer {
         ]
         let now = at(10, 48)
 
-        let dayView = VStack(alignment: .leading, spacing: 10) {
-            Text(MenuBarTitle.text(meetings: meetings, now: now) ?? "")
-                .font(.system(size: 13))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 5).fill(Color.gray.opacity(0.2)))
-            DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), colorFor: { _ in .blue }, onJoin: { _ in })
+        func dayView(now: Date) -> some View {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Today").font(.system(size: 17, weight: .semibold))
+                        Text(now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.leading, 16)
+                .padding(.trailing, 12)
+                .padding(.top, 14)
+                .padding(.bottom, 6)
+                DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, colorFor: { _ in .blue }, onJoin: { _ in })
+                    .padding(.horizontal, 8)
+                    .padding(.top, 4)
+                    .padding(.bottom, 10)
+            }
+            .frame(width: 340)
+            .background(Color(nsColor: .windowBackgroundColor))
         }
-        .padding(14)
-        .frame(width: 340)
-        .background(Color(nsColor: .windowBackgroundColor))
 
         let banner = BannerContent(
             meeting: meetings[1], now: at(10, 58), onJoin: {}, onDismiss: {})
@@ -50,7 +65,8 @@ enum PreviewRenderer {
             save(SetupHero(stage: stage, primary: {}, addAccount: {}), to: folder.appendingPathComponent("\(name).png"))
         }
         save(AppIconView(size: 256).padding(24), to: folder.appendingPathComponent("icon.png"))
-        save(dayView, to: folder.appendingPathComponent("day.png"))
+        save(dayView(now: now), to: folder.appendingPathComponent("day.png"))
+        save(dayView(now: at(11, 41)), to: folder.appendingPathComponent("day-in-meeting.png"))
         save(banner, to: folder.appendingPathComponent("banner.png"))
     }
 

@@ -198,7 +198,7 @@ private struct PromoStage: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 Divider()
-                DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), colorFor: { _ in .blue }, onJoin: { _ in })
+                DayContent(rows: DayTimeline.rows(meetings: meetings, now: now), now: now, colorFor: { _ in .blue }, onJoin: { _ in })
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
                 Divider()
