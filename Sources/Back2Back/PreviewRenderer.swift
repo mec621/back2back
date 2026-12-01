@@ -41,10 +41,15 @@ enum PreviewRenderer {
             meeting: meetings[1], now: at(10, 58), onJoin: {}, onDismiss: {})
             .padding(12)
 
-        let welcome = WelcomeView()
-            .environmentObject(AppModel.shared)
-            .background(Color(nsColor: .windowBackgroundColor))
-        save(welcome, to: folder.appendingPathComponent("welcome.png"))
+        let stages: [(String, SetupStage)] = [
+            ("setup-add-calendar", .needsAccount),
+            ("setup-welcome", .needsAccess),
+            ("setup-ready", .ready(accounts: ["you@work.com", "Personal"])),
+        ]
+        for (name, stage) in stages {
+            save(SetupHero(stage: stage, primary: {}, addAccount: {}), to: folder.appendingPathComponent("\(name).png"))
+        }
+        save(AppIconView(size: 256).padding(24), to: folder.appendingPathComponent("icon.png"))
         save(dayView, to: folder.appendingPathComponent("day.png"))
         save(banner, to: folder.appendingPathComponent("banner.png"))
     }

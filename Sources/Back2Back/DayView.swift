@@ -43,7 +43,7 @@ struct DayView: View {
             Spacer()
             Menu {
                 Button("Settings…") { model.showSettings() }
-                Button("Setup guide…") { model.showWelcome() }
+                Button("Add a calendar…") { model.showWelcome() }
                 Divider()
                 Button("Quit Back2Back") { NSApp.terminate(nil) }
             } label: {
@@ -63,15 +63,15 @@ struct DayView: View {
         case .fullAccess:
             if model.connectedAccounts.isEmpty {
                 SetupMessage(
-                    title: "Add your Google account",
-                    message: "One step left. Add your Google account to this Mac and your meetings show up here.",
-                    button: "Open setup guide",
+                    title: "Add your calendar",
+                    message: "Your Mac doesn't have your Google calendar yet. Add it once and your meetings show up here.",
+                    button: "Show me how",
                     action: model.showWelcome)
             } else if model.meetings.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("No meetings today.")
                         .foregroundStyle(.secondary)
-                    Button("Missing a calendar? Open the setup guide", action: model.showWelcome)
+                    Button("Missing a calendar? Add an account", action: model.showWelcome)
                         .buttonStyle(.link)
                         .font(.caption)
                 }
@@ -82,9 +82,9 @@ struct DayView: View {
         case .notDetermined:
             SetupMessage(
                 title: "Connect your calendar",
-                message: "Two quick steps and your meetings show up here.",
-                button: "Open setup guide",
-                action: model.showWelcome)
+                message: "Back2Back reads the calendars on this Mac. Nothing leaves your computer.",
+                button: "Allow calendar access",
+                action: model.requestAccess)
         default:
             SetupMessage(
                 title: "Calendar access is off",

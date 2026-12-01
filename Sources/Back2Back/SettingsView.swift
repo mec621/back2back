@@ -57,7 +57,7 @@ struct SettingsView: View {
             } header: {
                 Text("Calendars")
             } footer: {
-                Text("Accounts are added in System Settings. You sign in with Google there, so Back2Back never sees your password. Add as many accounts as you like.")
+                Text("Don't see your calendar? Add your Google account in System Settings > Internet Accounts. You sign in with Google there, so Back2Back never sees your password.")
             }
 
             Section("Alert") {

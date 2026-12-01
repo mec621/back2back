@@ -16,6 +16,8 @@ lipo -create \
   -output "$APP/Contents/MacOS/Back2Back"
 
 cp App/Info.plist "$APP/Contents/Info.plist"
+mkdir -p "$APP/Contents/Resources"
+cp App/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 # Sign with the sandbox entitlements and the hardened runtime.
 # SIGN_IDENTITY defaults to "-" (ad-hoc). Set it to a Developer ID to sign for real.

@@ -108,8 +108,11 @@ final class AppModel: ObservableObject {
 
         reload()
 
-        // A menu bar app has no window, so on first launch show people what to do.
-        if !defaults.bool(forKey: Keys.finishedWelcome) || access == .notDetermined {
+        // A menu bar app has no window, so on first launch go straight to the macOS
+        // permission prompt. A setup window only appears if something is still missing.
+        if access == .notDetermined {
+            requestAccess()
+        } else if needsSetup {
             showWelcome()
         }
     }
@@ -128,6 +131,13 @@ final class AppModel: ObservableObject {
             _ = try? await store.requestFullAccessToEvents()
             access = EKEventStore.authorizationStatus(for: .event)
             reload()
+            if needsSetup {
+                showWelcome()
+            } else if !defaults.bool(forKey: Keys.finishedWelcome) {
+                // First run with calendars already on this Mac: show them once.
+                defaults.set(true, forKey: Keys.finishedWelcome)
+                showSettings()
+            }
         }
     }
 
