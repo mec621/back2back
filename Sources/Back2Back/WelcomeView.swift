@@ -87,21 +87,21 @@ struct SetupHero: View {
     private var message: String {
         switch stage {
         case .needsAccess:
-            return "Back2Back reads the calendars on this Mac to show your next meeting. Nothing leaves your computer."
+            return "See your next meeting in the menu bar and join in one click. Back2Back only reads your calendar, and nothing leaves your Mac."
         case .accessOff:
-            return "Switch Back2Back to Full Access under Calendars in Privacy settings."
+            return "Back2Back needs full access to your calendar. You can turn it on in System Settings."
         case .needsAccount:
-            return "Your Mac doesn't have your Google calendar yet. Add it once and Back2Back picks it up."
+            return "Back2Back shows the calendars on your Mac, and your Google calendar isn't on it yet."
         case .ready(let accounts):
-            return "Showing meetings from \(accounts.formatted(.list(type: .and))). Your next one is in the menu bar."
+            return "Back2Back is showing meetings from \(accounts.formatted(.list(type: .and)))."
         }
     }
 
     private var button: String {
         switch stage {
-        case .needsAccess: return "Allow calendar access"
-        case .accessOff: return "Open Privacy settings"
-        case .needsAccount: return "Open Internet Accounts"
+        case .needsAccess: return "Connect calendar"
+        case .accessOff: return "Open System Settings"
+        case .needsAccount: return "Add Google Calendar"
         case .ready: return "Done"
         }
     }
@@ -151,19 +151,20 @@ struct SetupHero: View {
                     chevron
                     StepChip("Google")
                     chevron
-                    StepChip("Calendars on")
+                    StepChip("Turn on Calendars")
                 }
-                Text("This window updates as soon as it's added.")
+                Text("Opens System Settings. Meetings appear when you're done.")
+                    .multilineTextAlignment(.center)
                     .font(.system(size: 11))
                     .foregroundStyle(Brand.faint)
             }
         case .ready:
-            Button("Missing a calendar? Add another account", action: addAccount)
+            Button("Add another calendar", action: addAccount)
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Brand.accent)
         case .needsAccess:
-            Text("macOS will ask you to confirm.")
+            Text("Your Mac will ask you to allow access.")
                 .font(.system(size: 11))
                 .foregroundStyle(Brand.faint)
         case .accessOff:

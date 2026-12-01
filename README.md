@@ -30,14 +30,11 @@ git clone https://github.com/mec621/back2back.git && cd back2back && ./scripts/i
 
 ## Connect your Google Calendar
 
-The first time you open Back2Back, a setup window walks you through two steps:
+The first time you open Back2Back, your Mac asks you to allow calendar access. If your Google calendar is already on your Mac, you're done and your next meeting shows in the menu bar.
 
-1. **Allow calendar access.** One click.
-2. **Add your Google account to this Mac.** The button opens System Settings. Click **Add Account**, choose **Google**, sign in, and leave **Calendars** turned on.
+If it isn't, Back2Back shows an **Add Google Calendar** button. It opens System Settings, where you click **Add Account**, choose **Google**, sign in, and turn on **Calendars**.
 
-Until both are done the menu bar says **Connect calendar**. After that it shows your next meeting.
-
-Add as many Google accounts as you like (work, personal). Outlook, Exchange and iCloud calendars work the same way. You can reopen the setup guide or pick which calendars to show from the gear in the menu bar item.
+Add as many Google accounts as you like (work, personal). Outlook, Exchange and iCloud calendars work the same way. To add another calendar later or pick which ones to show, click the three dots in the dropdown.
 
 ## Privacy and security
 

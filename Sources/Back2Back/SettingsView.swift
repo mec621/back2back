@@ -53,7 +53,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Button("Add a Google account…", action: model.openInternetAccounts)
+                Button("Add Google Calendar…", action: model.openInternetAccounts)
             } header: {
                 Text("Calendars")
             } footer: {

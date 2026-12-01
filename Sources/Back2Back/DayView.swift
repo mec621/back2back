@@ -112,20 +112,20 @@ struct DayView: View {
         case .fullAccess:
             SetupMessage(
                 title: "Add your calendar",
-                message: "Your Mac doesn't have your Google calendar yet. Add it once and your meetings show up here.",
-                button: "Show me how",
+                message: "Back2Back shows the calendars on your Mac, and your Google calendar isn't on it yet.",
+                button: "Add Google Calendar",
                 action: model.showWelcome)
         case .notDetermined:
             SetupMessage(
                 title: "Connect your calendar",
-                message: "Back2Back reads the calendars on this Mac. Nothing leaves your computer.",
-                button: "Allow calendar access",
+                message: "Back2Back only reads your calendar, and nothing leaves your Mac.",
+                button: "Connect calendar",
                 action: model.requestAccess)
         default:
             SetupMessage(
                 title: "Calendar access is off",
-                message: "Turn on full calendar access for Back2Back in Privacy settings.",
-                button: "Open Privacy settings",
+                message: "Back2Back needs full access to your calendar. You can turn it on in System Settings.",
+                button: "Open System Settings",
                 action: model.openCalendarPrivacy)
         }
     }
